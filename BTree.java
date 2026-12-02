@@ -1,6 +1,7 @@
 
 import java.io.RandomAccessFile;
 import java.io.IOException;
+import java.io.BufferedWriter;
 
 public class BTree {
 
@@ -127,5 +128,53 @@ public class BTree {
         root = BTreeNode.readNode(file, header.rootBlockId);
         root.printInOrder(file);
         System.out.println();
+    }
+    // Extract all key/value pairs in sorted order
+    public void extractBTree(
+            RandomAccessFile file,
+            BufferedWriter writer) throws IOException {
+
+        if (header.rootBlockId == 0) {
+            return;
+        }
+
+        BTreeNode rootNode =
+            BTreeNode.readNode(file, header.rootBlockId);
+
+        extractInOrder(file, writer, rootNode);
+    }
+
+
+    // Recursively traverse the B-tree in sorted order
+    private void extractInOrder(
+            RandomAccessFile file,
+            BufferedWriter writer,
+            BTreeNode node) throws IOException {
+
+        for (int i = 0; i < node.n; i++) {
+
+            // Visit the previous child
+            if (node.childId[i] != 0) {
+                BTreeNode child =
+                    BTreeNode.readNode(file, node.childId[i]);
+
+                extractInOrder(file, writer, child);
+            }
+
+            // Write the current key and value
+            writer.write(
+                node.keys[i] + "," + node.values[i]
+            );
+
+            writer.newLine();
+        }
+
+        // Visit the final child 
+        if (node.childId[node.n] != 0) {
+            BTreeNode child =
+                BTreeNode.readNode(file, node.childId[node.n]);
+
+            extractInOrder(file, writer, child);
+        }
     }
 }

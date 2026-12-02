@@ -26,11 +26,17 @@ It's not specified if the commands should run on a loop or not, so I will add on
 I inserted 2 elements but the print says the tree is empty. I realized if a duplicate element is inserted, a message will print that it is already there.
 functions:
 create - works
-insert
-search	
+insert - works
+search - works
 load	
-print	
+print- works
 extract
 # end 1:30 pm
 # 3:00 pm
-testing insert method/algorithm. I get a duplicate error when a value hasnt been inserted, but it checked it after it was inserted so i have to fix it.
+testing insert method/algorithm. I get a duplicate error when a value hasnt been inserted, but it checked it after it was inserted so i have to fix it. When i searched a node it wouldn't return the value aswell, fixed this by creating a linear search.
+Exisitng functions seem to work, will begin working with csv commands next.
+# 4:00 pm
+
+# 12 2 1pm
+I will work on the load and extract commands. I moved the stop command outside the switch to check first. I have finished both commands. I will do final checks next session.
+# end 2 pm 

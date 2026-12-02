@@ -3,6 +3,8 @@ import java.io.RandomAccessFile;
 import java.util.Scanner;
 import java.io.File;
 import java.io.IOException;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 public class Main {
 
@@ -13,11 +15,15 @@ public class Main {
         boolean stop = false;
         while(!stop) {
             
-            System.out.println("Command formats:");
-            System.out.println("create test.idx\ninsert test.idx 123 456\nsearch test.idx 123\nload test.idx\nprint test.idx\nextract test.idx");
-            String line = input.nextLine();
-            String[] parts = line.trim().split("\\s+");
-
+        System.out.println("Command formats:");
+        System.out.println("create test.idx\ninsert test.idx 123 456\nsearch test.idx 123\nload test.idx input.csv\nprint test.idx\nextract test.idx output.csv\nstop");
+        String line = input.nextLine();
+        String[] parts = line.trim().split("\\s+");
+    
+        if (line.equals("stop")) {
+        stop = true;
+        continue;
+        }
         if (parts.length < 2) {
             System.out.println("Invalid command");
             input.close();
@@ -103,6 +109,76 @@ public class Main {
                     break;
                 //load csv file to idx
                 case "load":
+                        if (parts.length != 3) {
+                        System.out.println("Usage: load indexFile csvFile");
+                        break;
+                    }
+
+                    String csvFileName = parts[2];
+
+                    File loadIndexFile  = new File(fileName);
+                    File csvFile = new File(csvFileName);
+
+                    if (!loadIndexFile .exists()) {
+                        System.out.println("Index file does not exist.");
+                        break;
+                    }
+
+                    if (!csvFile.exists()) {
+                        System.out.println("CSV file does not exist.");
+                        break;
+                    }
+
+                    try (
+                        RandomAccessFile file =
+                            new RandomAccessFile(fileName, "rw");
+
+                        Scanner csvInput = new Scanner(csvFile)
+                    ) {
+                        header.read(file);
+
+                        int count = 0;
+
+                        while (csvInput.hasNextLine()) {
+                            String csvLine = csvInput.nextLine().trim();
+
+                            // Skip blank lines
+                            if (csvLine.isEmpty()) {
+                                continue;
+                            }
+
+                            // Each line must contain a key and value
+                            String[] pair = csvLine.split(",", -1);
+
+                            if (pair.length != 2) {
+                                System.out.println(
+                                    "Invalid CSV format at line " + (count + 1)
+                                );
+                                break;
+                            }
+
+                            try {
+                                long csvKey = Long.parseLong(pair[0].trim());
+                                long csvValue = Long.parseLong(pair[1].trim());
+
+                                // Insert into the existing B-tree
+                                tree.insert(file, csvKey, csvValue);
+
+                                count++;
+
+                            } catch (NumberFormatException e) {
+                                System.out.println(
+                                    "Invalid key/value at line " + (count + 1)
+                                );
+                                break;
+                            }
+                        }
+
+                        System.out.println("Loaded " + count + " key/value pairs.");
+
+                    }
+
+                    break;
                 case "print":
                     if (parts.length != 2) {
                         System.out.println("Usage: print filename");
@@ -119,10 +195,41 @@ public class Main {
                     break;
                 //extract csv file to idx
                 case "extract":
-                case "stop":
-                    stop = true;
+                    if (parts.length != 3) {
+                    System.out.println("Usage: extract indexFile csvFile");
                     break;
+                }
 
+                String outputFileName = parts[2];
+
+                File extractIndexFile = new File(fileName);
+                File outputFile = new File(outputFileName);
+
+                if (!extractIndexFile.exists()) {
+                    System.out.println("Index file does not exist.");
+                    break;
+                }
+
+                if (outputFile.exists()) {
+                    System.out.println("Output file already exists.");
+                    break;
+                }
+
+                try (
+                    RandomAccessFile file = new RandomAccessFile(fileName, "r");
+                    BufferedWriter writer = new BufferedWriter(new FileWriter(outputFile))
+                ) {
+                    header.read(file);
+
+                    // Write all key/value pairs in sorted order
+                    tree.extractBTree(file, writer);
+
+                    System.out.println(
+                        "Extracted key/value pairs to " + outputFileName
+                    );
+                }
+
+                break;
                 default:
                     System.out.println("Unknown command: " + command);
             }
