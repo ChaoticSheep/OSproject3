@@ -1,76 +1,131 @@
 
 import java.io.RandomAccessFile;
-import java.util.Scanner;
 import java.io.IOException;
 
 public class BTree {
+
     // Pointer to root node
     private BTreeNode root;
 
     // Minimum degree
     private int t;
 
-    public BTree(int t) {
+    // Header information
+    private Header header;
+
+    public BTree(int t, Header header) {
         this.t = t;
+        this.header = header;
         root = null;
     }
 
-    // Function to search a key in this tree
-    public BTreeNode search(long key) {
-        return (root == null) ? null : root.search(file, key);
+    // Search for a key in the B-tree
+    public BTreeNode search(RandomAccessFile file, long key)
+            throws IOException {
+
+        if (header.rootBlockId == 0) {
+            return null;
+        }
+
+        root = BTreeNode.readNode(file, header.rootBlockId);
+
+        return root.search(file, key);
     }
 
-    // Function to insert a key into the B-tree
-    public void insert(RandomAccessFile file, long key, long value)
-        throws IOException {
+    // Insert a key/value pair into the B-tree
+    public void insert(
+            RandomAccessFile file,
+            long key,
+            long value) throws IOException {
 
-        if (root == null) {
+        // Check whether the tree is empty
+        if (header.rootBlockId == 0) {
+
             // Create the first root node
-            
-            BTreeNode newRoot = new BTreeNode(header.newBlockId++, 0, false);
+            root = new BTreeNode(
+                header.nextBlockId++, 0, true
+            );
 
             root.keys[0] = key;
             root.values[0] = value;
             root.n = 1;
 
-            // Save the root to the file
-            root.write(file);
+            // Save root node
+            root.writeNode(file);
+
+            // Update header
+            header.rootBlockId = root.blockId;
+            header.write(file);
+
+            return;
+        }
+
+        // Read the current root from the index file
+        root = BTreeNode.readNode(file, header.rootBlockId);
+
+        // Check whether the root is full
+        if (root.n == 2 * t - 1) {
+
+            // Save the old root
+            BTreeNode oldRoot = root;
+
+            // Create a new root
+            BTreeNode newRoot = new BTreeNode(
+                header.nextBlockId++, 0, false
+            );
+
+            // Make the old root the first child
+            newRoot.childId[0] = oldRoot.blockId;
+
+            oldRoot.parentId = newRoot.blockId;
+            oldRoot.writeNode(file);
+
+            // Split the old root
+            newRoot.splitChild(file, header, 0, oldRoot);
+
+            // Update the root block ID
+            root = newRoot;
+            header.rootBlockId = newRoot.blockId;
+            header.write(file);
+
+            // Find the correct child for insertion
+            int i = 0;
+
+            if (key > newRoot.keys[0]) {
+                i++;
+            }
+
+            else if (key == newRoot.keys[0]) {
+                newRoot.values[0] = value;
+                newRoot.writeNode(file);
+                return;
+            }
+
+            // Read the correct child
+            BTreeNode child = BTreeNode.readNode(
+                file, newRoot.childId[i]
+            );
+
+            child.insertNonFull(file, header, key, value);
 
         } else {
-            if (root.n == 2 * t - 1) {
 
-                // Create a new root
-                BTreeNode newRoot =
-                    new BTreeNode(header.newBlockId++, 0, false);
-
-                // Make the old root a child
-                root.parentId = newRoot.blockId;
-                newRoot.children[0] = root;
-
-                // Split the old root
-                newRoot.splitChild(file, 0, root);
-
-                int i = 0;
-
-                if (newRoot.keys[0] < key)
-                    i++;
-
-                newRoot.children[i].insertNonFull(file, key, value);
-
-                root = newRoot;
-
-            } else {
-                root.insertNonFull(file, key, value);
-            }
+            // Root is not full
+            root.insertNonFull(file, header, key, value);
         }
     }
 
-    // Function to print the entire B-tree
-    public void printBTree() {
-        if (root != null)
-            root.printInOrder();
+    // Print the entire B-tree in sorted order
+    public void printBTree(RandomAccessFile file)
+            throws IOException {
 
+        if (header.rootBlockId == 0) {
+            System.out.println("B-Tree is empty.");
+            return;
+        }
+
+        root = BTreeNode.readNode(file, header.rootBlockId);
+        root.printInOrder(file);
         System.out.println();
     }
-
 }
