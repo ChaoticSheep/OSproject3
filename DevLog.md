@@ -18,7 +18,7 @@ while keys < 9, on the 10th node split the children
 I will begin on the file implementation. I asked chatgpt to help me create a index file to use and test on my project. I will work on the readNode method. I made the files seperate because of the multiple public classes, and created a main file to run the interface.
 # end 10 pm
 
-# 12 1 11:50 am
+# 12-1 11:50 am
 I will begin to work on the header file. I think i misunderstood that i need to create the file then add node to said file. I have completed the header methods to write and create for the index file and added write node and read node for b tree to work with the index file.
 I'm going to test what i have so far then, continue with the load and extract commands to work with csv files.
 It's not specified if the commands should run on a loop or not, so I will add one for ease of use, and add a stop command. I forgot to add the print function, has been fixed.
@@ -37,6 +37,9 @@ testing insert method/algorithm. I get a duplicate error when a value hasnt been
 Exisitng functions seem to work, will begin working with csv commands next.
 # 4:00 pm
 
-# 12 2 1pm
-I will work on the load and extract commands. I moved the stop command outside the switch to check first. I have finished both commands. I will do final checks next session.
+# 12-2 1pm
+I will work on the load and extract commands. I moved the stop command check outside the switch to check first and to keep running the loop even when a invalid command was entered. I have finished both commands. I will do final checks next session.
 # end 2 pm 
+
+# 8:15 pm
+finished testing and will create the read.me and the git report.

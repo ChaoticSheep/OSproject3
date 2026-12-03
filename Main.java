@@ -14,7 +14,7 @@ public class Main {
         Scanner input = new Scanner(System.in);
         boolean stop = false;
         while(!stop) {
-            
+        System.out.println();
         System.out.println("Command formats:");
         System.out.println("create test.idx\ninsert test.idx 123 456\nsearch test.idx 123\nload test.idx input.csv\nprint test.idx\nextract test.idx output.csv\nstop");
         String line = input.nextLine();
@@ -26,8 +26,7 @@ public class Main {
         }
         if (parts.length < 2) {
             System.out.println("Invalid command");
-            input.close();
-            return;
+            continue;
         }
 
         String command = parts[0];
@@ -90,7 +89,7 @@ public class Main {
 
                             for (int i = 0; i < result.n; i++) {
                                 if (result.keys[i] == key) {
-                                    System.out.println(
+                                    System.out.print(
                                         "Key found: " + key +
                                         ", value: " + result.values[i]
                                     );
@@ -138,7 +137,6 @@ public class Main {
                         header.read(file);
 
                         int count = 0;
-
                         while (csvInput.hasNextLine()) {
                             String csvLine = csvInput.nextLine().trim();
 
@@ -173,9 +171,12 @@ public class Main {
                                 break;
                             }
                         }
-
-                        System.out.println("Loaded " + count + " key/value pairs.");
-
+                        if(count == 0 && !csvInput.hasNextLine()) {
+                            System.out.println("CSV file is empty.");
+                        } 
+                        else if (count > 0) {
+                            System.out.println("Loaded " + count + " key/value pairs.");
+                        }
                     }
 
                     break;
