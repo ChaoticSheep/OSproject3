@@ -1,0 +1,29 @@
+Author: ChaoticSheep <amarissagarza@gmail.com>
+Date:   Wed Dec 2 20:45:24 2026 -0600
+
+    Testing, completion, documentation
+
+    Added documentation. finished command creation, and testing various inputs.
+
+commit ca7e627b248abc4da5d5030349af9f2a1a452827
+Author: ChaoticSheep <amarissagarza@gmail.com>
+Date:   Wed Dec 2 13:54:11 2026 -0600
+
+    Completed commands
+
+    finished up load and extract commands for the csv
+
+commit a29273665dd7b8b0e8a258ed5bdde107bd62d88b
+Author: ChaoticSheep <amarissagarza@gmail.com>
+Date:   Tue Dec 1 20:03:18 2026 -0600
+
+    Began to implement commands
+
+    Worked on file interaction and commands
+
+commit 5e77a948e18654e5ee7343f62273eb99ea9b0613
+Author: ChaoticSheep <amarissagarza@gmail.com>
+Date:   Mon Nov 30 22:05:49 2026 -0600
+
+    Seperated files and created main.java
+:
